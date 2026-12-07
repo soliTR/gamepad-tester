@@ -51,13 +51,13 @@ sha256sum --check --ignore-missing SHA256SUMS
 This shows that the file is complete and unchanged. To also confirm that it was built by this repository's [release workflow](.github/workflows/release.yml) on GitHub's servers from the tagged source code, and not uploaded by someone else, check the attestation with the [GitHub CLI](https://cli.github.com):
 
 ```bash
-gh attestation verify gamepad-tester-1.0.0-linux-x86_64.tar.gz --repo soliTR/gamepad-tester
+gh attestation verify gamepad-tester-1.1.0-linux-x86_64.tar.gz --repo soliTR/gamepad-tester
 ```
 
 It must report that the verification succeeded. The same signed provenance is attached to every release as `gamepad-tester-<version>.intoto.jsonl`; with it, the check also works without fetching anything from GitHub's API:
 
 ```bash
-gh attestation verify gamepad-tester-1.0.0-linux-x86_64.tar.gz --repo soliTR/gamepad-tester --bundle gamepad-tester-1.0.0.intoto.jsonl
+gh attestation verify gamepad-tester-1.1.0-linux-x86_64.tar.gz --repo soliTR/gamepad-tester --bundle gamepad-tester-1.1.0.intoto.jsonl
 ```
 
 See [Security](#security) for what this does and does not prove.
@@ -65,8 +65,8 @@ See [Security](#security) for what this does and does not prove.
 ### 2. Run it
 
 ```bash
-tar xzf gamepad-tester-1.0.0-linux-x86_64.tar.gz
-./gamepad-tester-1.0.0-linux-x86_64/gamepad-tester
+tar xzf gamepad-tester-1.1.0-linux-x86_64.tar.gz
+./gamepad-tester-1.1.0-linux-x86_64/gamepad-tester
 ```
 
 ### 3. Install it (optional)
@@ -74,7 +74,7 @@ tar xzf gamepad-tester-1.0.0-linux-x86_64.tar.gz
 For your own user, without root:
 
 ```bash
-cd gamepad-tester-1.0.0-linux-x86_64
+cd gamepad-tester-1.1.0-linux-x86_64
 install -Dm755 gamepad-tester ~/.local/bin/gamepad-tester
 install -Dm644 gamepad-tester.desktop ~/.local/share/applications/gamepad-tester.desktop
 ```
