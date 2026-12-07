@@ -1,7 +1,12 @@
-# Keeps the pinned GitHub Actions up to date (opens pull requests with new commit SHAs)
+# Keeps the pinned GitHub Actions up to date (opens pull requests with new commit SHAs).
+# All action updates come in one grouped pull request, so actions that must stay on the
+# same version (e.g. codeql-action/init, analyze and upload-sarif) are never split up.
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
+    groups:
+      github-actions:
+        patterns: ["*"]
