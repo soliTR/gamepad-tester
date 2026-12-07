@@ -58,6 +58,9 @@ static void reset(void)
 
 static int drift_rating(float percent) { return percent <= DRIFT_OK ? 0 : percent <= DRIFT_WARN ? 1 : 2; }
 
+static const char *const rest_verdict[3] = {"OK - no drift detected", "Slight drift (deadzone absorbs it)",
+                                            "Drift! Stick doesn't re-center"};
+
 /* ------------------------------------------------------------------ */
 /* Measurement                                                         */
 /* ------------------------------------------------------------------ */
@@ -195,15 +198,13 @@ static void draw_rest_result(int s, float x, float y)
         ui_text(x, y + 24, 2, C_DIM, "not measured yet");
         return;
     }
-    static const char *verdict[3] = {"OK - no drift detected", "Slight drift (deadzone absorbs it)",
-                                     "Drift! Stick doesn't re-center"};
     const RestResult *r = &rest.result[s];
     int rating = drift_rating(r->max);
     ui_textf(x, y + 24, 2, C_TEXT, "Offset:   %5.2f %%", r->offset);
     ui_textf(x, y + 46, 2, C_TEXT, "Noise:    %5.2f %%", r->noise);
     ui_textf(x, y + 68, 2, ui_rating_color(rating), "Maximum:  %5.2f %%", r->max);
     ui_fill(x, y + 120, 584, 30, ui_rating_color(rating));
-    ui_text(x + 10, y + 127, 2, C_BG, verdict[rating]);
+    ui_text(x + 10, y + 127, 2, C_BG, rest_verdict[rating]);
     ui_textf(x, y + 160, 2, C_DIM, "Rest center: x %+.2f %%  y %+.2f %%", r->mean_x * 100, r->mean_y * 100);
 }
 
@@ -257,19 +258,20 @@ static void draw_circle_controls(int s, float x, float button_y, float y)
     }
 }
 
+/* Rating of a finished circle test: 0 = OK, 1 = uneven range, 2 = edge not reached */
+static int circle_rating(const CircleStats *st) { return st->min < 90 ? 2 : st->error < 15 ? 0 : 1; }
+
+static const char *const circle_verdict[3] = {"Circle test: range of motion OK", "Circle test: uneven range",
+                                              "Edge is not reached everywhere"};
+
 static void draw_circle_verdict(int s, float x, float y)
 {
     CircleStats st = circle_stats(s);
     if (circle.running[s] || st.coverage < 99) {
         return;
     }
-    if (st.min < 90) {
-        ui_text(x, y, 2, C_RED, "Edge is not reached everywhere");
-    } else if (st.error < 15) {
-        ui_text(x, y, 2, C_GREEN, "Circle test: range of motion OK");
-    } else {
-        ui_text(x, y, 2, C_YELLOW, "Circle test: uneven range");
-    }
+    int rating = circle_rating(&st);
+    ui_text(x, y, 2, ui_rating_color(rating), circle_verdict[rating]);
 }
 
 static void draw_stick_panel(const Input *in, int s, float px)
@@ -334,4 +336,31 @@ static void draw(SDL_Gamepad *g, const Input *in)
     draw_stick_panel(in, 1, 648);
 }
 
-const Tab tab_drift = {"Drift", reset, update, draw, reset};
+static void report(SDL_Gamepad *g, FILE *f)
+{
+    (void)g;
+    static const char *names[2] = {"Left stick", "Right stick"};
+    fprintf(f, "\n## Stick drift\n\n");
+    fprintf(f, "Rest test (largest deflection while released):\n\n");
+    for (int s = 0; s < 2; s++) {
+        if (rest.state != REST_DONE) {
+            fprintf(f, "- %s: not run\n", names[s]);
+            continue;
+        }
+        const RestResult *r = &rest.result[s];
+        fprintf(f, "- %s: maximum %.2f %%, offset %.2f %%, noise %.2f %% - %s\n", names[s], r->max, r->offset, r->noise,
+                rest_verdict[drift_rating(r->max)]);
+    }
+    fprintf(f, "\nCircle test (stick rotated along its edge):\n\n");
+    for (int s = 0; s < 2; s++) {
+        CircleStats st = circle_stats(s);
+        if (st.coverage < 99) {
+            fprintf(f, "- %s: not run%s\n", names[s], st.coverage > 0 ? " completely" : "");
+            continue;
+        }
+        fprintf(f, "- %s: mean radius %.0f %%, minimum %.0f %%, roundness error %.1f %% - %s\n", names[s], st.mean,
+                st.min, st.error, circle_verdict[circle_rating(&st)]);
+    }
+}
+
+const Tab tab_drift = {"Drift", reset, update, draw, reset, report};

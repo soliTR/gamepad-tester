@@ -275,4 +275,40 @@ static void draw(SDL_Gamepad *g, const Input *in)
     }
 }
 
-const Tab tab_buttons = {"Buttons", reset, update, draw, reset_key};
+static void report(SDL_Gamepad *g, FILE *f)
+{
+    int total = 0, done = 0, chattering = 0;
+    for (int b = 0; b < SDL_GAMEPAD_BUTTON_COUNT; b++) {
+        if (SDL_GamepadHasButton(g, (SDL_GamepadButton)b)) {
+            total++;
+            done += seen[b];
+            chattering += chatter[b] > 0;
+        }
+    }
+    for (int s = 0; s < 2; s++) {
+        if (pad_has_trigger(g, s)) {
+            total++;
+            done += seen_trigger[s];
+        }
+    }
+    fprintf(f, "\n## Buttons\n\n");
+    fprintf(f, "Tested: %d of %d. Chattering buttons: %d.\n\n", done, total, chattering);
+    for (int b = 0; b < SDL_GAMEPAD_BUTTON_COUNT; b++) {
+        SDL_GamepadButton btn = (SDL_GamepadButton)b;
+        if (!SDL_GamepadHasButton(g, btn)) {
+            continue;
+        }
+        fprintf(f, "- [%c] %s", seen[b] ? 'x' : ' ', pad_button_name(g, btn));
+        if (chatter[b]) {
+            fprintf(f, " - chatter %dx", chatter[b]);
+        }
+        fprintf(f, "\n");
+    }
+    for (int s = 0; s < 2; s++) {
+        if (pad_has_trigger(g, s)) {
+            fprintf(f, "- [%c] %s fully pressed\n", seen_trigger[s] ? 'x' : ' ', pad_trigger_name(g, s));
+        }
+    }
+}
+
+const Tab tab_buttons = {"Buttons", reset, update, draw, reset_key, report};

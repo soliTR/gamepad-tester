@@ -6,6 +6,7 @@
 #include "padinfo.h"
 #include "pads.h"
 #include "pollrate.h"
+#include "report.h"
 #include "tabs.h"
 #include "ui.h"
 
@@ -153,11 +154,33 @@ static void draw_rate_graph(float x, float y, float w, float h)
     ui_text(x + w - ui_text_width(2, label), y - 30, 2, C_DIM, label);
 }
 
+/* Folder and file name of the last saved report, each cut to fit the left column */
+static void draw_saved_report(float x, float y)
+{
+    const char *path = report_last_path();
+    const char *slash = SDL_strrchr(path, '/');
+    if (!*path || !slash) {
+        return;
+    }
+    const int max_chars = 82;
+    char dir[1024];
+    SDL_snprintf(dir, sizeof dir, "%.*s", (int)(slash - path), path);
+    int len = (int)SDL_strlen(dir);
+    ui_text(x, y, 1, C_DIM, "Saved to:");
+    ui_textf(x, y + 12, 1, C_TEXT, "%s%s", len > max_chars ? "..." : "", len > max_chars ? dir + len - (max_chars - 3) : dir);
+    ui_textf(x, y + 24, 1, C_TEXT, "%.*s", max_chars, slash + 1);
+}
+
 static void draw(SDL_Gamepad *g, const Input *in)
 {
     (void)in;
     float y = draw_controller_data(g, 30, 116);
     draw_capabilities(g, 30, y);
+
+    if (ui_button(30, 652, 330, 34, "Save test report [S]", false)) {
+        report_request();
+    }
+    draw_saved_report(30, 696);
 
     float x = 720;
     y = 116;
@@ -184,4 +207,4 @@ static void draw(SDL_Gamepad *g, const Input *in)
 
 static void reset(void) {}
 
-const Tab tab_info = {"Overview", reset, NULL, draw, NULL};
+const Tab tab_info = {"Overview", reset, NULL, draw, NULL, NULL};

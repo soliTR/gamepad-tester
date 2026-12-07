@@ -147,4 +147,29 @@ static void draw(SDL_Gamepad *g, const Input *in)
     ui_text_center(640, 622, 2, C_DIM, "Y+ = down (SDL)");
 }
 
-const Tab tab_sticks = {"Sticks", reset, update, draw, reset};
+static void report(SDL_Gamepad *g, FILE *f)
+{
+    static const char *rating_word[3] = {"OK", "borderline", "bad"};
+    fprintf(f, "\n## Triggers\n\n");
+    for (int s = 0; s < 2; s++) {
+        if (!pad_has_trigger(g, s)) {
+            continue;
+        }
+        const TriggerStats *t = &triggers[s];
+        if (t->max_raw == 0) {
+            fprintf(f, "- %s: not tested\n", pad_trigger_name(g, s));
+            continue;
+        }
+        float max_pct = 100.0f * t->max_raw / TRIGGER_RAW_MAX;
+        float start_pct = 100.0f * t->start_raw / TRIGGER_RAW_MAX;
+        fprintf(f, "- %s: maximum %.0f %% (%s), starts at %.1f %% (%s), ", pad_trigger_name(g, s), max_pct,
+                rating_word[max_rating(max_pct)], start_pct, rating_word[start_rating(start_pct)]);
+        if (t->steps == 2 && t->max_raw == TRIGGER_RAW_MAX) {
+            fprintf(f, "digital (on/off)\n");
+        } else {
+            fprintf(f, "%d steps (~%d-bit)\n", t->steps, (int)ceilf(log2f((float)t->steps)));
+        }
+    }
+}
+
+const Tab tab_sticks = {"Sticks", reset, update, draw, reset, report};

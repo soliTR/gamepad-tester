@@ -159,4 +159,4 @@ static void draw(SDL_Gamepad *g, const Input *in)
     draw_player_led(g, 660, y);
 }
 
-const Tab tab_extras = {"Extras", reset, update, draw, reset_key};
+const Tab tab_extras = {"Extras", reset, update, draw, reset_key, NULL};

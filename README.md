@@ -153,10 +153,15 @@ Reconnect the controller afterwards. If Steam is installed, the rules are usuall
 - `1` to `7` or left/right arrow: switch tabs
 - `N`: switch between multiple controllers
 - `R`: reset the test in the current tab
+- `S`: save a test report (also a button in the Overview tab)
 - `Esc`: quit
 - Buttons are clicked with the mouse
 
 Controllers can be plugged in and out at any time. `gamepad-tester --version` prints the program and SDL version.
+
+### Test report
+
+`S` writes all results to a Markdown file in your documents folder (`gamepad-tester-report-<date>-<time>.md`): controller data and polling rate, the button checklist with chattering buttons, the trigger test, the stick drift rest and circle tests and the gyro rest test. Tests that were not run are marked as such. Handy for a warranty claim or when selling a controller.
 
 ### Stick drift rating
 
@@ -226,7 +231,7 @@ GAMEPAD_TESTER_VIRTUAL=1 GAMEPAD_TESTER_TAB=3 GAMEPAD_TESTER_SHOT=screenshot.bmp
 scripts/smoke-test.sh                                      # all tabs, no screen needed
 ```
 
-`GAMEPAD_TESTER_SHOT` saves a screenshot after 30 frames and quits. `GAMEPAD_TESTER_RECORD=<dir>` saves 20 frames per second for `GAMEPAD_TESTER_RECORD_SECONDS` (default 4) instead; that is how `docs/demo.gif` was made.
+`GAMEPAD_TESTER_SHOT` saves a screenshot after 30 frames and quits. `GAMEPAD_TESTER_RECORD=<dir>` saves 20 frames per second for `GAMEPAD_TESTER_RECORD_SECONDS` (default 4) instead; that is how `docs/demo.gif` was made. `GAMEPAD_TESTER_REPORT=<dir>` saves a test report to `<dir>` after 20 frames; the smoke test uses it.
 
 ## Contributing
 

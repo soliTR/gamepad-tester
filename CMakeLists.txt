@@ -44,6 +44,7 @@ add_executable(gamepad-tester
   src/padinfo.c
   src/input.c
   src/pollrate.c
+  src/report.c
   src/trail.c
   src/devtools.c
   src/tabs/info.c

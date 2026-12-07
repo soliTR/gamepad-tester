@@ -14,6 +14,7 @@
 #include "input.h"
 #include "pads.h"
 #include "pollrate.h"
+#include "report.h"
 #include "tabs/tabs.h"
 #include "ui.h"
 
@@ -59,6 +60,8 @@ static void handle_key(SDL_Keycode key, bool *running)
         pads_select_next();
     } else if (key == SDLK_R && tabs[current_tab]->reset_key) {
         tabs[current_tab]->reset_key();
+    } else if (key == SDLK_S) {
+        report_request();
     }
 }
 
@@ -137,7 +140,7 @@ static void draw_header(SDL_Gamepad *g)
 static void draw_footer(void)
 {
     ui_fill(0, SCREEN_H - 30, SCREEN_W, 30, C_PANEL);
-    ui_text(16, SCREEN_H - 23, 2, C_DIM, "1-7 / arrow keys: tab   N: controller   R: reset   Esc: quit");
+    ui_text(16, SCREEN_H - 23, 2, C_DIM, "1-7 / arrow keys: tab   N: controller   R: reset   S: save report   Esc: quit");
 }
 
 static void draw_no_pad(void)
@@ -188,7 +191,7 @@ static void print_help(void)
            "Usage: gamepad-tester [--help | --version]\n"
            "\n"
            "Keys: 1-7 / arrow keys switch tabs, N switches controllers, R resets the current test,\n"
-           "Esc quits.\n"
+           "S saves a test report (Markdown) to the documents folder, Esc quits.\n"
            "\n"
            "Project page: https://github.com/soliTR/gamepad-tester\n",
            GAMEPAD_TESTER_VERSION);
@@ -253,6 +256,7 @@ int main(int argc, char **argv)
         }
         pollrate_tick(SDL_GetTicksNS());
         devtools_before_frame();
+        report_save_requested(pads_current(), tabs, TAB_COUNT, devtools_report_dir());
         if (!run_frame(ren)) {
             running = false;
         }

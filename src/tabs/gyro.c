@@ -127,6 +127,16 @@ void gyro_on_sensor(SDL_SensorType type, const float *data, Uint64 timestamp_ns)
     }
 }
 
+/* Rating of a finished rest test by its largest bias: 0 = OK, 1 = slightly off, 2 = drifts */
+static int rest_rating(void)
+{
+    float worst = SDL_max(fabsf(rest.bias[0]), SDL_max(fabsf(rest.bias[1]), fabsf(rest.bias[2])));
+    return worst < 1.0f ? 0 : worst < 3.0f ? 1 : 2;
+}
+
+static const char *const rest_verdict[3] = {"Gyro OK - very little drift", "Gyro slightly inaccurate",
+                                            "Gyro drifts noticeably"};
+
 static void finish_rest_test(void)
 {
     for (int i = 0; i < 3; i++) {
@@ -332,9 +342,7 @@ static void draw_rest_test(bool has_accel, float x, float y, Uint64 now)
         ui_textf(x, y, 2, C_YELLOW, "Measuring... %.1f s", (REST_RUN_MS - (float)(now - rest.t0)) / 1000);
         break;
     case REST_DONE: {
-        static const char *verdict[3] = {"Gyro OK - very little drift", "Gyro slightly inaccurate", "Gyro drifts noticeably"};
-        float worst = SDL_max(fabsf(rest.bias[0]), SDL_max(fabsf(rest.bias[1]), fabsf(rest.bias[2])));
-        int rating = worst < 1.0f ? 0 : worst < 3.0f ? 1 : 2;
+        int rating = rest_rating();
         ui_text(x, y, 2, C_ACCENT, "Gyro rest test");
         ui_textf(x, y + 24, 2, ui_rating_color(rating), "Bias:     %+5.2f %+5.2f %+5.2f °/s", rest.bias[0], rest.bias[1],
                  rest.bias[2]);
@@ -344,7 +352,7 @@ static void draw_rest_test(bool has_accel, float x, float y, Uint64 now)
             ui_textf(x, y + 68, 2, ok ? C_GREEN : C_YELLOW, "Gravity: %.3f g (expected ~1)", rest.gravity);
         }
         ui_fill(x, y + 96, 600, 30, ui_rating_color(rating));
-        ui_text(x + 10, y + 103, 2, C_BG, verdict[rating]);
+        ui_text(x + 10, y + 103, 2, C_BG, rest_verdict[rating]);
         ui_text(x, y + 136, 2, C_DIM, "Bias is now subtracted automatically.");
         break;
     }
@@ -381,4 +389,23 @@ static void draw(SDL_Gamepad *g, const Input *in)
     draw_rest_test(has_accel, x, y, now);
 }
 
-const Tab tab_gyro = {"Gyro", reset, update, draw, reset_view};
+static void report(SDL_Gamepad *g, FILE *f)
+{
+    fprintf(f, "\n## Gyroscope\n\n");
+    if (!SDL_GamepadHasSensor(g, SDL_SENSOR_GYRO)) {
+        fprintf(f, "No gyroscope reported.\n");
+        return;
+    }
+    if (rest.state != REST_DONE) {
+        fprintf(f, "Rest test: not run.\n");
+        return;
+    }
+    fprintf(f, "- Bias at rest: %+.2f %+.2f %+.2f °/s (x y z)\n", rest.bias[0], rest.bias[1], rest.bias[2]);
+    fprintf(f, "- Noise: %.2f %.2f %.2f °/s\n", rest.noise[0], rest.noise[1], rest.noise[2]);
+    if (SDL_GamepadHasSensor(g, SDL_SENSOR_ACCEL)) {
+        fprintf(f, "- Gravity: %.3f g (expected ~1)\n", rest.gravity);
+    }
+    fprintf(f, "- Result: %s\n", rest_verdict[rest_rating()]);
+}
+
+const Tab tab_gyro = {"Gyro", reset, update, draw, reset_view, report};

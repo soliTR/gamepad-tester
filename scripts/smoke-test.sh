@@ -25,4 +25,21 @@ for tab in 0 1 2 3 4 5 6; do
     fi
     echo "ok: tab $tab"
 done
+
+# Test report: one run that saves a report into its own folder
+reports="$out/reports"
+mkdir -p "$reports"
+rm -f "$reports"/gamepad-tester-report-*.md
+GAMEPAD_TESTER_REPORT=$reports GAMEPAD_TESTER_SHOT=$out/report.bmp timeout 30 "$binary" >/dev/null
+found=""
+for report in "$reports"/gamepad-tester-report-*.md; do
+    if [ -f "$report" ] && grep -q "^## Buttons" "$report" && grep -q "^## Stick drift" "$report"; then
+        found=$report
+    fi
+done
+if [ -z "$found" ]; then
+    echo "FAIL: no complete test report was saved" >&2
+    exit 1
+fi
+echo "ok: test report"
 echo "Smoke test passed"
