@@ -19,7 +19,7 @@ Made for the PS5 DualSense, 8BitDo controllers and the Nintendo Switch 2 Pro Con
 | --- | --- |
 | 1 Overview | Name, type, IDs, connection, polling rate with live graph, battery, available features, event log |
 | 2 Buttons | Controller graphic with live display and a checklist that ticks off every pressed button |
-| 3 Sticks | Both sticks live with trail and raw values, analog triggers |
+| 3 Sticks | Both sticks live with trail and raw values, analog triggers with a trigger test (maximum travel, where it starts to register, resolution) |
 | 4 Drift | Rest test (5 s, traffic-light rating), magnified center view, circle test with roundness error |
 | 5 Rumble | Left/right motor individually, strength slider, alternating test, ramp, trigger rumble if available |
 | 6 Gyro | Live values from gyro and accelerometer, 3D view, history graph, gyro rest test with bias measurement |

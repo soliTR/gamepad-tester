@@ -13,6 +13,9 @@ void input_read(SDL_Gamepad *g, Input *in)
         in->x[s] = normalize(in->raw_x[s]);
         in->y[s] = normalize(in->raw_y[s]);
     }
-    in->trigger[0] = SDL_max(0.0f, normalize(SDL_GetGamepadAxis(g, SDL_GAMEPAD_AXIS_LEFT_TRIGGER)));
-    in->trigger[1] = SDL_max(0.0f, normalize(SDL_GetGamepadAxis(g, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER)));
+    in->raw_trigger[0] = SDL_max(0, SDL_GetGamepadAxis(g, SDL_GAMEPAD_AXIS_LEFT_TRIGGER));
+    in->raw_trigger[1] = SDL_max(0, SDL_GetGamepadAxis(g, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER));
+    for (int s = 0; s < 2; s++) {
+        in->trigger[s] = normalize(in->raw_trigger[s]);
+    }
 }
