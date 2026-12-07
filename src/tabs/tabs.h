@@ -29,7 +29,8 @@ extern const Tab tab_gyro;
 extern const Tab tab_extras;
 
 /* Events that only individual tabs need */
-void buttons_on_press(SDL_Gamepad *g, SDL_GamepadButton b);
+void buttons_on_press(SDL_Gamepad *g, SDL_GamepadButton b, Uint64 timestamp_ns);
+void buttons_on_release(SDL_GamepadButton b, Uint64 timestamp_ns);
 void gyro_on_sensor(SDL_SensorType type, const float *data, Uint64 timestamp_ns);
 
 #endif

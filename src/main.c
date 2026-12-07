@@ -92,7 +92,12 @@ static void handle_event(const SDL_Event *e, bool *running)
     case SDL_EVENT_GAMEPAD_REMOVED: pads_remove(e->gdevice.which); break;
     case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
         if (g && e->gbutton.which == current_id) {
-            buttons_on_press(g, (SDL_GamepadButton)e->gbutton.button);
+            buttons_on_press(g, (SDL_GamepadButton)e->gbutton.button, e->gbutton.timestamp);
+        }
+        break;
+    case SDL_EVENT_GAMEPAD_BUTTON_UP:
+        if (g && e->gbutton.which == current_id) {
+            buttons_on_release((SDL_GamepadButton)e->gbutton.button, e->gbutton.timestamp);
         }
         break;
     case SDL_EVENT_GAMEPAD_SENSOR_UPDATE:

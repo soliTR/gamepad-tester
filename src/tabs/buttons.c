@@ -1,4 +1,10 @@
-/* "Buttons" tab: controller graphic and a checklist of all buttons */
+/*
+ * "Buttons" tab: controller graphic and a checklist of all buttons.
+ *
+ * Chatter detection: a worn button can register one press as several. When a
+ * button is pressed again less than CHATTER_NS after it was released, no human
+ * did that, so it is counted as chatter and shown in red.
+ */
 #include <stdio.h>
 #include <string.h>
 
@@ -9,14 +15,20 @@
 
 /* A trigger counts as tested once it was pressed this far */
 #define TRIGGER_FULL 0.95f
+/* Release-to-press gaps shorter than this count as chatter */
+#define CHATTER_NS (10 * SDL_NS_PER_MS)
 
 static bool seen[SDL_GAMEPAD_BUTTON_COUNT];
 static bool seen_trigger[2];
+static Uint64 last_release[SDL_GAMEPAD_BUTTON_COUNT]; /* event timestamp, 0 = not released yet */
+static int chatter[SDL_GAMEPAD_BUTTON_COUNT];
 
 static void reset(void)
 {
     memset(seen, 0, sizeof seen);
     memset(seen_trigger, 0, sizeof seen_trigger);
+    memset(last_release, 0, sizeof last_release);
+    memset(chatter, 0, sizeof chatter);
 }
 
 static void reset_key(void)
@@ -25,11 +37,24 @@ static void reset_key(void)
     eventlog_add("Checklist reset");
 }
 
-void buttons_on_press(SDL_Gamepad *g, SDL_GamepadButton b)
+void buttons_on_press(SDL_Gamepad *g, SDL_GamepadButton b, Uint64 timestamp_ns)
+{
+    if (b < 0 || b >= SDL_GAMEPAD_BUTTON_COUNT) {
+        return;
+    }
+    seen[b] = true;
+    if (last_release[b] && timestamp_ns - last_release[b] < CHATTER_NS) {
+        chatter[b]++;
+        eventlog_add("%s chatter (%.1f ms)", pad_button_name(g, b), (timestamp_ns - last_release[b]) / 1e6);
+    } else {
+        eventlog_add("%s pressed", pad_button_name(g, b));
+    }
+}
+
+void buttons_on_release(SDL_GamepadButton b, Uint64 timestamp_ns)
 {
     if (b >= 0 && b < SDL_GAMEPAD_BUTTON_COUNT) {
-        seen[b] = true;
-        eventlog_add("%s pressed", pad_button_name(g, b));
+        last_release[b] = timestamp_ns;
     }
 }
 
@@ -182,7 +207,8 @@ static void draw_controller(SDL_Gamepad *g, const Input *in)
 /* Checklist                                                           */
 /* ------------------------------------------------------------------ */
 
-static void check_item(float x, float y, bool done, bool pressed, const char *label)
+/* One checklist row; chatters > 0 shows the label in red with the count */
+static void check_item(float x, float y, bool done, bool pressed, int chatters, const char *label)
 {
     ui_fill(x, y, 16, 16, pressed ? C_PRESS : done ? C_GREEN : C_PANEL2);
     ui_rect(x, y, 16, 16, C_LINE);
@@ -190,7 +216,10 @@ static void check_item(float x, float y, bool done, bool pressed, const char *la
         ui_line(x + 3, y + 8, x + 7, y + 12, C_BG);
         ui_line(x + 7, y + 12, x + 13, y + 4, C_BG);
     }
-    ui_text(x + 24, y, 2, done ? C_TEXT : C_DIM, label);
+    float w = ui_text(x + 24, y, 2, chatters ? C_RED : done ? C_TEXT : C_DIM, label);
+    if (chatters) {
+        ui_textf(x + 24 + w + 8, y, 2, C_RED, "x%d", chatters);
+    }
 }
 
 /* Draws the checklist and returns whether everything has been tested */
@@ -215,7 +244,7 @@ static bool draw_checklist(SDL_Gamepad *g, const Input *in, float x, float y)
     for (int b = 0; b < SDL_GAMEPAD_BUTTON_COUNT; b++) {
         SDL_GamepadButton btn = (SDL_GamepadButton)b;
         if (SDL_GamepadHasButton(g, btn)) {
-            check_item(x, y, seen[b], SDL_GetGamepadButton(g, btn), pad_button_name(g, btn));
+            check_item(x, y, seen[b], SDL_GetGamepadButton(g, btn), chatter[b], pad_button_name(g, btn));
             y += 22;
         }
     }
@@ -223,7 +252,7 @@ static bool draw_checklist(SDL_Gamepad *g, const Input *in, float x, float y)
         if (pad_has_trigger(g, s)) {
             char label[32];
             snprintf(label, sizeof label, "%s fully pressed", pad_trigger_name(g, s));
-            check_item(x, y, seen_trigger[s], in->trigger[s] > 0.02f, label);
+            check_item(x, y, seen_trigger[s], in->trigger[s] > 0.02f, 0, label);
             y += 22;
         }
     }
@@ -239,6 +268,7 @@ static void draw(SDL_Gamepad *g, const Input *in)
     eventlog_draw(20, 140, 24, 19);
     ui_text(20, 660, 2, C_PRESS, "orange = pressed");
     ui_text(20, 682, 2, C_GREEN, "green = tested");
+    ui_text(20, 704, 2, C_RED, "red = chatter");
     ui_text(20, 726, 2, C_DIM, "[R] reset");
     if (complete) {
         ui_text_center(640, 684, 3, C_GREEN, "All buttons tested!");
