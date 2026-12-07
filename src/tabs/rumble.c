@@ -178,4 +178,4 @@ static void draw(SDL_Gamepad *g, const Input *in)
     ui_text_center(980, 700, 2, C_DIM, "Can you feel both motors separately?");
 }
 
-const Tab tab_rumble = {"Rumble", reset, update, draw, reset_key};
+const Tab tab_rumble = {"Rumble", reset, update, draw, reset_key, NULL};

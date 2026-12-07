@@ -3,6 +3,7 @@
 #include <math.h>
 
 #include "pads.h"
+#include "report.h"
 #include "ui.h"
 
 #define SHOT_AFTER_FRAMES 30
@@ -11,6 +12,7 @@
 static bool virtual_enabled;
 static const char *shot_path;
 static const char *record_dir;
+static const char *report_dir;
 static float record_seconds;
 static int frames;
 static int recorded;
@@ -58,6 +60,7 @@ void devtools_init(void)
 {
     shot_path = SDL_getenv("GAMEPAD_TESTER_SHOT");
     record_dir = SDL_getenv("GAMEPAD_TESTER_RECORD");
+    report_dir = SDL_getenv("GAMEPAD_TESTER_REPORT");
     const char *seconds = SDL_getenv("GAMEPAD_TESTER_RECORD_SECONDS");
     record_seconds = seconds ? (float)SDL_atof(seconds) : 4.0f;
     virtual_enabled = SDL_getenv("GAMEPAD_TESTER_VIRTUAL") != NULL;
@@ -65,6 +68,8 @@ void devtools_init(void)
         attach_virtual_pad();
     }
 }
+
+const char *devtools_report_dir(void) { return report_dir; }
 
 int devtools_start_tab(void)
 {
@@ -115,6 +120,9 @@ static void save_frame(const char *path)
 bool devtools_after_draw(void)
 {
     frames++;
+    if (report_dir && frames == 20) {
+        report_request();
+    }
     if (record_dir) {
         if (frames % RECORD_EVERY_NTH_FRAME == 0) {
             char path[1024];

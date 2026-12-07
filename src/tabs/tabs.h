@@ -6,6 +6,7 @@
 #define TABS_H
 
 #include <SDL3/SDL.h>
+#include <stdio.h>
 
 #include "input.h"
 
@@ -18,6 +19,8 @@ typedef struct {
     void (*draw)(SDL_Gamepad *g, const Input *in);
     /* R key in the visible tab. May be NULL. */
     void (*reset_key)(void);
+    /* Writes this tab's results as a Markdown section of the test report. May be NULL. */
+    void (*report)(SDL_Gamepad *g, FILE *out);
 } Tab;
 
 extern const Tab tab_info;
