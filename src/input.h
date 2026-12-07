@@ -9,6 +9,7 @@ typedef struct {
     float x[2], y[2];     /* -1..1, positive Y = down (as in SDL) */
     Sint16 raw_x[2], raw_y[2];
     float trigger[2];     /* 0..1 */
+    Sint16 raw_trigger[2]; /* 0..32767 */
 } Input;
 
 void input_read(SDL_Gamepad *g, Input *in);
