@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 - Overview tab: polling rate of the controller and its jitter, measured from the input event timestamps of the last second, with the standard rate it matches (125 to 8000 Hz) and a live graph of the last 10 seconds.
+- Buttons tab: chatter detection; a button that is pressed again less than 10 ms after it was released (one press registered as two, typical for worn buttons) is counted and marked in red.
 - Sticks tab: trigger test showing per trigger the maximum travel reached, the first value it registers and the number of steps (resolution); digital triggers are recognized.
 
 ## [1.0.0] - 2026-11-18
