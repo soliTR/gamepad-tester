@@ -5,7 +5,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
-## [1.1.0] - 2026-12-07
+## [1.1.0] - 2026-12-09
 
 Deeper tests for worn controllers and a test report.
 
