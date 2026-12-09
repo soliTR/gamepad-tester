@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+- App icon, installed in the hicolor icon theme (SVG and PNG sizes) and used by the application menu entry.
+
 ## [1.1.0] - 2026-12-07
 
 Deeper tests for worn controllers and a test report.

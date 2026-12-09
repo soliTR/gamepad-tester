@@ -66,3 +66,10 @@ endif()
 include(GNUInstallDirs)
 install(TARGETS gamepad-tester RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES data/gamepad-tester.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+install(FILES data/icons/io.github.soliTR.gamepad-tester.svg
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
+foreach(size 32 48 64 128 256 512)
+  install(FILES data/icons/io.github.soliTR.gamepad-tester-${size}.png
+    DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/${size}x${size}/apps
+    RENAME io.github.soliTR.gamepad-tester.png)
+endforeach()

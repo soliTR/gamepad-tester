@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Background tile in the program's panel colors -->
+  <rect x="8" y="8" width="112" height="112" rx="24" fill="#1c202a"/>
+  <rect x="8.5" y="8.5" width="111" height="111" rx="23.5" fill="none" stroke="#3a4256"/>
+  <g transform="translate(64 64) scale(0.84) translate(-64 -72)">
+  <!-- Controller body -->
+  <path d="M38 40h52c12 0 18 7 21 19l6 26c3 12-3 21-12 21-6 0-10-4-14-10l-5-8H42l-5 8c-4 6-8 10-14 10-9 0-15-9-12-21l6-26c3-12 9-19 21-19z"
+        fill="#3a4256" stroke="#4e586e" stroke-width="2"/>
+  <!-- Left stick under test: target ring, crosshair and stick cap -->
+  <circle cx="40" cy="64" r="15" fill="#1c202a" stroke="#5aa5ff" stroke-width="2.5"/>
+  <path d="M40 52v24M28 64h24" stroke="#5aa5ff" stroke-width="1.5" stroke-opacity="0.5"/>
+  <circle cx="45" cy="60" r="6" fill="#5aa5ff"/>
+  <!-- Face buttons -->
+  <circle cx="88" cy="53" r="5.5" fill="#e8c03c"/>
+  <circle cx="98" cy="63" r="5.5" fill="#e85252"/>
+  <circle cx="78" cy="63" r="5.5" fill="#5aa5ff"/>
+  <circle cx="88" cy="73" r="5.5" fill="#50c878"/>
+  </g>
+</svg>
