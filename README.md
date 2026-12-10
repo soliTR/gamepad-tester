@@ -77,9 +77,10 @@ For your own user, without root:
 cd gamepad-tester-1.1.0-linux-x86_64
 install -Dm755 gamepad-tester ~/.local/bin/gamepad-tester
 install -Dm644 gamepad-tester.desktop ~/.local/share/applications/gamepad-tester.desktop
+install -Dm644 io.github.soliTR.gamepad-tester.svg ~/.local/share/icons/hicolor/scalable/apps/io.github.soliTR.gamepad-tester.svg
 ```
 
-It then starts with `gamepad-tester` or from the application menu. `~/.local/bin` must be in your `PATH`; most distributions do this already. To uninstall, delete the two files again.
+It then starts with `gamepad-tester` or from the application menu. `~/.local/bin` must be in your `PATH`; most distributions do this already. To uninstall, delete the three files again.
 
 ## Build from source
 
@@ -128,7 +129,7 @@ sudo cmake --install build                       # for all users, to /usr/local
 cmake --install build --prefix ~/.local          # or just for you, no root needed
 ```
 
-This installs the program and an application menu entry. To uninstall, remove the files listed in `build/install_manifest.txt` (with `sudo` if you installed with `sudo`):
+This installs the program, an application menu entry and the icon. To uninstall, remove the files listed in `build/install_manifest.txt` (with `sudo` if you installed with `sudo`):
 
 ```bash
 xargs rm -v < build/install_manifest.txt
@@ -212,10 +213,14 @@ src/
   tabs/
     tabs.h      common interface of all tabs
     info.c  buttons.c  sticks.c  drift.c  rumble.c  gyro.c  extras.c
+data/
+  gamepad-tester.desktop  application menu entry
+  icons/           app icon (SVG source and rendered PNG sizes)
 scripts/
   install-deps.sh  build dependencies per distribution
   smoke-test.sh    headless test of all tabs with a virtual controller
   package.sh       portable release archive
+  render-icons.sh  PNG sizes of the icon from the SVG
 docs/              demo GIF and social preview image
 ```
 

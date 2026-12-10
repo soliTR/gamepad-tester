@@ -23,7 +23,7 @@ rm -rf "$stage" "dist/$name.tar.gz"
 mkdir -p "$stage"
 cp "$build/gamepad-tester" "$stage/"
 strip "$stage/gamepad-tester"
-cp README.md LICENSE data/gamepad-tester.desktop "$stage/"
+cp README.md LICENSE data/gamepad-tester.desktop data/icons/io.github.soliTR.gamepad-tester.svg "$stage/"
 cp "$build/_deps/sdl3-src/LICENSE.txt" "$stage/LICENSE.SDL3.txt"
 
 epoch=${SOURCE_DATE_EPOCH:-$(git log -1 --format=%ct)}
