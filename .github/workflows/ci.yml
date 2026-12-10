@@ -30,7 +30,10 @@ jobs:
         with:
           persist-credentials: false
 
+      # bash runs with pipefail, so a failed install stops here instead of
+      # surfacing later as an empty build command.
       - name: Install dependencies
+        shell: bash
         run: CI=true scripts/install-deps.sh | tee deps.log
 
       - name: Build
