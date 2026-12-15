@@ -76,7 +76,7 @@ For your own user, without root:
 ```bash
 cd gamepad-tester-1.1.0-linux-x86_64
 install -Dm755 gamepad-tester ~/.local/bin/gamepad-tester
-install -Dm644 gamepad-tester.desktop ~/.local/share/applications/gamepad-tester.desktop
+install -Dm644 io.github.soliTR.gamepad-tester.desktop ~/.local/share/applications/io.github.soliTR.gamepad-tester.desktop
 install -Dm644 io.github.soliTR.gamepad-tester.svg ~/.local/share/icons/hicolor/scalable/apps/io.github.soliTR.gamepad-tester.svg
 ```
 
@@ -214,7 +214,7 @@ src/
     tabs.h      common interface of all tabs
     info.c  buttons.c  sticks.c  drift.c  rumble.c  gyro.c  extras.c
 data/
-  gamepad-tester.desktop  application menu entry
+  io.github.soliTR.gamepad-tester.desktop  application menu entry
   icons/           app icon (SVG source and rendered PNG sizes)
 scripts/
   install-deps.sh  build dependencies per distribution

@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 - App icon, installed in the hicolor icon theme (SVG and PNG sizes) and used by the application menu entry.
+- The desktop entry is now named `io.github.soliTR.gamepad-tester.desktop`, and the window reports the same app ID, so docks and window lists show the icon. A manually installed `gamepad-tester.desktop` from an earlier version can be deleted.
 
 ## [1.1.0] - 2026-12-09
 

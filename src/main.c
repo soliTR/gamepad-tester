@@ -223,6 +223,9 @@ int main(int argc, char **argv)
         return exit_code;
     }
     set_hints();
+    /* The identifier matches the desktop file, so docks and window lists
+       (Wayland app_id, X11 WM_CLASS) show the app icon */
+    SDL_SetAppMetadata("Gamepad-Tester", GAMEPAD_TESTER_VERSION, "io.github.soliTR.gamepad-tester");
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD)) {
         SDL_Log("SDL_Init failed: %s", SDL_GetError());
         return 1;
