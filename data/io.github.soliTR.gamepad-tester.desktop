@@ -3,6 +3,6 @@ Type=Application
 Name=Gamepad-Tester
 Comment=Test the buttons, sticks, stick drift, rumble and gyro of a gamepad
 Exec=gamepad-tester
-Icon=input-gaming
+Icon=io.github.soliTR.gamepad-tester
 Terminal=false
 Categories=Utility;
