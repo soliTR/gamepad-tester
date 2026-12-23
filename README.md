@@ -129,7 +129,7 @@ sudo cmake --install build                       # for all users, to /usr/local
 cmake --install build --prefix ~/.local          # or just for you, no root needed
 ```
 
-This installs the program, an application menu entry and the icon. To uninstall, remove the files listed in `build/install_manifest.txt` (with `sudo` if you installed with `sudo`):
+This installs the program, an application menu entry, the icon and the AppStream metadata for software centers. To uninstall, remove the files listed in `build/install_manifest.txt` (with `sudo` if you installed with `sudo`):
 
 ```bash
 xargs rm -v < build/install_manifest.txt
@@ -214,14 +214,15 @@ src/
     tabs.h      common interface of all tabs
     info.c  buttons.c  sticks.c  drift.c  rumble.c  gyro.c  extras.c
 data/
-  io.github.soliTR.gamepad-tester.desktop  application menu entry
+  io.github.soliTR.gamepad-tester.desktop       application menu entry
+  io.github.soliTR.gamepad-tester.metainfo.xml  AppStream metadata (description, screenshots, releases)
   icons/           app icon (SVG source and rendered PNG sizes)
 scripts/
   install-deps.sh  build dependencies per distribution
   smoke-test.sh    headless test of all tabs with a virtual controller
   package.sh       portable release archive
   render-icons.sh  PNG sizes of the icon from the SVG
-docs/              demo GIF and social preview image
+docs/              demo GIF, screenshots and social preview image
 ```
 
 Each tab is a `Tab` object with `reset`, `update`, `draw` and `reset_key` (see `tabs/tabs.h`).

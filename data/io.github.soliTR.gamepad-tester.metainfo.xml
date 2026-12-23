@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.soliTR.gamepad-tester</id>
+  <name>Gamepad-Tester</name>
+  <summary>Test the buttons, sticks, stick drift, rumble and gyro of a gamepad</summary>
+  <developer id="io.github.solitr">
+    <name>soliTR</name>
+  </developer>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+
+  <description>
+    <p>
+      Gamepad-Tester shows everything a game controller reports and checks it for typical
+      faults of worn controllers. It is made for the PS5 DualSense, 8BitDo controllers and
+      the Nintendo Switch 2 Pro Controller, and works with most other controllers SDL supports.
+    </p>
+    <ul>
+      <li>Overview: name, type, IDs, connection, battery, features and polling rate with a live graph</li>
+      <li>Buttons: controller graphic with a checklist of every button and detection of chattering buttons</li>
+      <li>Sticks: live position, raw values and a trigger test for travel and resolution</li>
+      <li>Drift: rest test with a traffic-light rating and circle test with roundness error</li>
+      <li>Rumble: each motor on its own, strength, ramp and trigger rumble</li>
+      <li>Gyro: gyroscope and accelerometer values, 3D view and a gyro rest test</li>
+      <li>Extras: touchpad, LED color, player LED and battery</li>
+      <li>Test report with all results as a Markdown file</li>
+    </ul>
+  </description>
+
+  <launchable type="desktop-id">io.github.soliTR.gamepad-tester.desktop</launchable>
+  <provides>
+    <binary>gamepad-tester</binary>
+  </provides>
+
+  <url type="homepage">https://github.com/soliTR/gamepad-tester</url>
+  <url type="bugtracker">https://github.com/soliTR/gamepad-tester/issues</url>
+  <url type="vcs-browser">https://github.com/soliTR/gamepad-tester</url>
+  <url type="contribute">https://github.com/soliTR/gamepad-tester/blob/main/CONTRIBUTING.md</url>
+
+  <categories>
+    <category>Utility</category>
+  </categories>
+  <keywords>
+    <keyword>gamepad</keyword>
+    <keyword>controller</keyword>
+    <keyword>joystick</keyword>
+    <keyword>stick drift</keyword>
+    <keyword>DualSense</keyword>
+  </keywords>
+
+  <supports>
+    <control>gamepad</control>
+  </supports>
+  <recommends>
+    <control>keyboard</control>
+    <control>pointing</control>
+    <display_length compare="ge">800</display_length>
+  </recommends>
+
+  <content_rating type="oars-1.1"/>
+
+  <screenshots>
+    <screenshot type="default">
+      <caption>Button checklist with live controller graphic</caption>
+      <image>https://raw.githubusercontent.com/soliTR/gamepad-tester/main/docs/screenshots/buttons.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Sticks and trigger test</caption>
+      <image>https://raw.githubusercontent.com/soliTR/gamepad-tester/main/docs/screenshots/sticks.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Stick drift rest test and circle test</caption>
+      <image>https://raw.githubusercontent.com/soliTR/gamepad-tester/main/docs/screenshots/drift.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Gyro values and 3D view</caption>
+      <image>https://raw.githubusercontent.com/soliTR/gamepad-tester/main/docs/screenshots/gyro.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Controller overview with polling rate</caption>
+      <image>https://raw.githubusercontent.com/soliTR/gamepad-tester/main/docs/screenshots/overview.png</image>
+    </screenshot>
+  </screenshots>
+
+  <releases>
+    <release version="1.1.0" date="2026-12-09">
+      <url type="details">https://github.com/soliTR/gamepad-tester/releases/tag/v1.1.0</url>
+      <description>
+        <p>Deeper tests for worn controllers and a test report.</p>
+        <ul>
+          <li>Polling rate and jitter with the matching standard rate and a live graph</li>
+          <li>Test report with all results as a Markdown file</li>
+          <li>Chatter detection for buttons that register one press as two</li>
+          <li>Trigger test with maximum travel, starting point and resolution</li>
+        </ul>
+      </description>
+    </release>
+    <release version="1.0.0" date="2026-11-18">
+      <url type="details">https://github.com/soliTR/gamepad-tester/releases/tag/v1.0.0</url>
+      <description>
+        <p>First release with seven test tabs, hotplug and switching between several controllers.</p>
+      </description>
+    </release>
+  </releases>
+</component>
