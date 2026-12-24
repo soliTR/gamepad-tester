@@ -204,6 +204,7 @@ src/
   pads.c/.h     connected controllers, selection, hotplug
   padinfo.c/.h  names of types, buttons and triggers; capabilities
   input.c/.h    stick and trigger values per frame
+  lang.c/.h     UI language and translations (tr)
   pollrate.c/.h polling rate from event timestamps and its history
   trail.c/.h    fading trail for sticks and touchpad
   eventlog.c/.h event log
@@ -222,6 +223,8 @@ docs/              demo GIF and social preview image
 Each tab is a `Tab` object with `reset`, `update`, `draw` and `reset_key` (see `tabs/tabs.h`).
 `update` runs for all tabs every frame, so that e.g. rumble keeps going when you switch tabs.
 `draw` runs only for the visible tab. A new tab needs its own file and an entry in the `tabs[]` list in `main.c`.
+
+UI texts are written in English and drawn through `tr("...")`, which looks up the translation of the chosen language in `lang.c`; a text without an entry stays English.
 
 ### Testing without hardware
 

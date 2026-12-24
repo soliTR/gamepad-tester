@@ -12,6 +12,7 @@
 #include "devtools.h"
 #include "eventlog.h"
 #include "input.h"
+#include "lang.h"
 #include "pads.h"
 #include "pollrate.h"
 #include "report.h"
@@ -124,13 +125,13 @@ static void draw_header(SDL_Gamepad *g)
         char buf[96];
         snprintf(buf, sizeof buf, "%.40s", SDL_GetGamepadName(g));
         ui_text(SCREEN_W - 16 - ui_text_width(2, buf), 10, 2, C_ACCENT, buf);
-        snprintf(buf, sizeof buf, "Controller %d of %d%s", pads_current_index() + 1, pads_count(),
-                 pads_count() > 1 ? "  [N] switch" : "");
+        snprintf(buf, sizeof buf, tr("Controller %d of %d%s"), pads_current_index() + 1, pads_count(),
+                 pads_count() > 1 ? tr("  [N] switch") : "");
         ui_text(SCREEN_W - 16 - ui_text_width(2, buf), 32, 2, C_DIM, buf);
     }
     for (int i = 0; i < TAB_COUNT; i++) {
         float x = 10 + i * 181;
-        if (ui_button(x, 58, 175, 36, tabs[i]->name, i == current_tab)) {
+        if (ui_button(x, 58, 175, 36, tr(tabs[i]->name), i == current_tab)) {
             current_tab = i;
         }
         ui_textf(x + 4, 61, 1, i == current_tab ? C_BG : C_DIM, "%d", i + 1);
@@ -140,17 +141,17 @@ static void draw_header(SDL_Gamepad *g)
 static void draw_footer(void)
 {
     ui_fill(0, SCREEN_H - 30, SCREEN_W, 30, C_PANEL);
-    ui_text(16, SCREEN_H - 23, 2, C_DIM, "1-7 / arrow keys: tab   N: controller   R: reset   S: save report   Esc: quit");
+    ui_text(16, SCREEN_H - 23, 2, C_DIM, tr("1-7 / arrow keys: tab   N: controller   R: reset   S: save report   Esc: quit"));
 }
 
 static void draw_no_pad(void)
 {
-    ui_text_center(640, 300, 3, C_TEXT, "No controller connected");
-    ui_text_center(640, 360, 2, C_DIM, "Plug in a controller via USB now");
-    ui_text_center(640, 384, 2, C_DIM, "or connect it via Bluetooth.");
-    ui_text_center(640, 430, 2, C_DIM, "Switch 2 Pro Controller: USB cable only.");
+    ui_text_center(640, 300, 3, C_TEXT, tr("No controller connected"));
+    ui_text_center(640, 360, 2, C_DIM, tr("Plug in a controller via USB now"));
+    ui_text_center(640, 384, 2, C_DIM, tr("or connect it via Bluetooth."));
+    ui_text_center(640, 430, 2, C_DIM, tr("Switch 2 Pro Controller: USB cable only."));
     if (eventlog_count()) {
-        ui_text_center(640, 500, 2, C_ACCENT, "Events");
+        ui_text_center(640, 500, 2, C_ACCENT, tr("Events"));
         eventlog_draw(440, 530, 6, 40);
     }
 }
@@ -188,19 +189,25 @@ static void print_help(void)
     printf("Gamepad-Tester %s\n"
            "Tests the buttons, sticks, stick drift, rumble, gyro, touchpad and LED of a gamepad.\n"
            "\n"
-           "Usage: gamepad-tester [--help | --version]\n"
+           "Usage: gamepad-tester [--help | --version | --lang CODE]\n"
+           "\n"
+           "  --lang CODE  user interface language: %s (default: en)\n"
            "\n"
            "Keys: 1-7 / arrow keys switch tabs, N switches controllers, R resets the current test,\n"
            "S saves a test report (Markdown) to the documents folder, Esc quits.\n"
            "\n"
            "Project page: https://github.com/soliTR/gamepad-tester\n",
-           GAMEPAD_TESTER_VERSION);
+           GAMEPAD_TESTER_VERSION, lang_available());
 }
 
 /* Handles command line options; returns -1 to continue, otherwise the exit code */
-static int handle_args(int argc, char **argv)
+static int handle_args(int argc, char **argv, const char **lang)
 {
     for (int i = 1; i < argc; i++) {
+        if (SDL_strcmp(argv[i], "--lang") == 0 && i + 1 < argc) {
+            *lang = argv[++i];
+            continue;
+        }
         if (SDL_strcmp(argv[i], "--version") == 0 || SDL_strcmp(argv[i], "-v") == 0) {
             printf("gamepad-tester %s (SDL %d.%d.%d)\n", GAMEPAD_TESTER_VERSION, SDL_VERSIONNUM_MAJOR(SDL_GetVersion()),
                    SDL_VERSIONNUM_MINOR(SDL_GetVersion()), SDL_VERSIONNUM_MICRO(SDL_GetVersion()));
@@ -218,9 +225,14 @@ static int handle_args(int argc, char **argv)
 
 int main(int argc, char **argv)
 {
-    int exit_code = handle_args(argc, argv);
+    const char *lang = NULL;
+    int exit_code = handle_args(argc, argv, &lang);
     if (exit_code >= 0) {
         return exit_code;
+    }
+    if (!lang_init(lang)) {
+        fprintf(stderr, "Unknown language: %s (available: %s)\n", lang, lang_available());
+        return 2;
     }
     set_hints();
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD)) {
@@ -238,7 +250,7 @@ int main(int argc, char **argv)
     SDL_SetRenderVSync(ren, 1);
     ui_init(ren);
     pads_on_change(reset_all_tabs);
-    eventlog_add("Program started");
+    eventlog_add("%s", tr("Program started"));
 
     devtools_init();
     int start_tab = devtools_start_tab();
