@@ -42,4 +42,18 @@ if [ -z "$found" ]; then
     exit 1
 fi
 echo "ok: test report"
+
+# German interface, and an unknown language must be refused
+shot="$out/lang-de.bmp"
+rm -f "$shot"
+GAMEPAD_TESTER_SHOT=$shot timeout 30 "$binary" --lang de >/dev/null
+if [ ! -s "$shot" ]; then
+    echo "FAIL: --lang de produced no screenshot" >&2
+    exit 1
+fi
+if "$binary" --lang xx 2>/dev/null; then
+    echo "FAIL: --lang xx was accepted" >&2
+    exit 1
+fi
+echo "ok: languages"
 echo "Smoke test passed"
